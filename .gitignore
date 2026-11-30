@@ -1,0 +1,8 @@
+# Internal working files stay local (not published)
+PROJECT_START.md
+SYSTEM_MAP.json
+design/
+.DS_Store
+tests/.out/
+__pycache__/
+HANDOFF.md

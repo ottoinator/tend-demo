@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="theme-color" content="#FBF9F4">
+<meta name="description" content="Tend is a small, calm habit tracker. Your data stays on this device.">
+<title>Tend: habit tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><img src="icons/icon.svg" alt="" width="32" height="32"><span>Tend</span></div>
+    <span class="screen-name" id="screen-name">Today</span>
+  </div>
+</header>
+<div class="notice" id="notice" role="alert" hidden>Your browser isn't saving data right now. Changes will be lost when you close this page.</div>
+<main id="view" tabindex="-1"><noscript><p>Tend needs JavaScript to run.</p></noscript></main>
+<nav class="tabs" aria-label="Main">
+  <div class="tabs-in" id="tabs"></div>
+</nav>
+<p class="sr-only" id="live" aria-live="polite"></p>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script src="app.js"></script>
+</body>
+</html>

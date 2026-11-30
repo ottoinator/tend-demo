@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How this app was built: one human, a team of AI agents</title>
+<meta name="description" content="How Tend, a small habit tracker, was built by AI agents under one owner's direction.">
+<link rel="icon" type="image/svg+xml" href="assets/plant.svg">
+<style>
+/* Tend design tokens, translated from the Stitch "Botanical Sanctuary" design system. */
+@font-face{font-family:"Merriweather";src:url("assets/fonts/merriweather.woff2") format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("assets/fonts/plusjakartasans.woff2") format("woff2");font-weight:200 800;font-display:swap}
+:root{
+  --paper:#FBF9F4; --card:#F5F2EB; --card-hi:#FFFFFF; --sage-wash:#E2EBE2; --almond:#E5E0D5;
+  --evergreen:#1E3A2F; --evergreen-hover:#162C23; --sage:#8DA68E; --sage-deep:#4D644F;
+  --terracotta:#C86D51; --terracotta-text:#A4502F; --terracotta-wash:rgba(217,126,99,.14);
+  --ink:#1C1C17; --ink-soft:#424844; --muted:#6B6963;
+  --line:rgba(30,58,47,.08); --line-strong:rgba(30,58,47,.16);
+  --shadow:0 2px 8px -2px rgba(30,58,47,.06),0 1px 3px -1px rgba(30,58,47,.04);
+  --shadow-float:0 12px 32px -4px rgba(30,58,47,.10),0 4px 12px -2px rgba(30,58,47,.05);
+  --r-sm:.5rem; --r-md:.75rem; --r-lg:1rem; --r-xl:1.5rem; --r-full:9999px;
+  --serif:"Merriweather",Georgia,"Times New Roman",serif;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:1rem;line-height:1.6;overflow-wrap:break-word}
+h1,h2,h3{font-family:var(--serif);color:var(--evergreen);line-height:1.3;font-weight:600}
+h1{font-size:2rem;letter-spacing:-.02em}h2{font-size:1.65rem}h3{font-size:1.1rem}
+p{color:var(--ink-soft)}ul,ol{list-style:none}
+a{color:var(--evergreen)}a:focus-visible{outline:3px solid var(--terracotta);outline-offset:3px}
+.i{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:1.15rem;color:var(--evergreen)}
+.brand .dot{width:40px;height:40px}
+nav{display:none;gap:4px;background:var(--card);border-radius:var(--r-full);padding:4px}
+nav a,.links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;font-size:.875rem;font-weight:600;border-radius:var(--r-full);text-decoration:none}
+nav a:hover{background:var(--almond)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 24px;border-radius:var(--r-full);font-weight:700;text-decoration:none;background:var(--card);border:1px solid var(--line-strong)}
+.btn.primary{background:var(--evergreen);color:#fff}.btn.primary:hover{background:var(--evergreen-hover)}
+.btn.small{min-height:44px;padding:6px 18px;font-size:.875rem}
+.hero{display:grid;gap:40px;padding-top:40px;padding-bottom:48px;align-items:center}
+.eyebrow{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sage-deep)}
+.hero .eyebrow{background:var(--card);border-radius:var(--r-full);padding:5px 14px;color:var(--ink-soft)}
+.hero h1{margin:20px 0}.hero p{font-size:1.1rem;max-width:34em}
+.actions{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+.phone{width:min(100%,300px);margin:0 auto;border:10px solid var(--card);border-radius:44px;background:var(--paper);box-shadow:var(--shadow-float);padding:14px 14px 22px}
+.notch{width:80px;height:18px;border-radius:var(--r-full);background:var(--almond);margin:0 auto 16px}
+.garden{background:var(--card);border-radius:var(--r-xl);padding:12px}.garden img{display:block;width:100%;height:auto}
+.hero .phone .eyebrow{background:none;display:block;text-align:center;margin-top:14px}.phone .title{font-family:var(--serif);font-weight:700;text-align:center;color:var(--evergreen);margin-bottom:14px}
+.habit{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:var(--r-lg);padding:10px 14px;margin-top:8px;font-size:.875rem;line-height:1.35}
+.habit.done{background:var(--sage-wash)}.habit b,.habit small{display:block}.habit small{color:var(--ink-soft)}
+.ring{width:28px;height:28px;border-radius:50%;border:2px solid var(--sage);display:grid;place-items:center;flex:none}.done .ring{background:var(--evergreen);border-color:var(--evergreen);color:#fff}
+section.block{padding:48px 0}.tint{background:var(--card)}
+.head{margin-bottom:28px;max-width:40em}.head p{margin-top:8px}.center{text-align:center;margin-left:auto;margin-right:auto}
+.grid{display:grid;gap:14px}
+.card,.step{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow)}
+.card p,.step p{font-size:.9rem;margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.dot.dark{background:var(--evergreen);color:#fff}.dot.warm{background:#7A341B;color:#fff}.dot.mid{background:var(--sage-deep);color:#fff}.dot.pale{background:var(--almond);color:var(--evergreen)}.dot.sage{background:var(--sage-wash);color:var(--evergreen)}
+.tag{font-size:.75rem;font-weight:700;background:var(--sage-wash);color:var(--evergreen);border-radius:var(--r-full);padding:3px 12px}
+.card.loop{background:var(--almond)}
+.step{background:var(--card)}.time{display:block;font-weight:800;color:var(--terracotta-text);font-variant-numeric:tabular-nums;margin-bottom:8px}
+.sq{width:44px;height:44px;border-radius:var(--r-md);background:var(--card);display:grid;place-items:center;color:var(--evergreen);margin-bottom:14px}
+table,tbody,tr,th,td{display:block;width:100%}table{border-collapse:separate;border-spacing:0}thead{display:none}
+tr{background:var(--card);border-radius:var(--r-lg);padding:8px;margin-bottom:14px}
+th,td{text-align:left;padding:10px 12px;font-size:.9rem}th{color:var(--evergreen)}td{color:var(--ink-soft)}
+td.ours{background:var(--card-hi);border-radius:var(--r-md);color:var(--evergreen);font-weight:600}
+.lab{display:block;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.band{background:var(--evergreen);border-radius:var(--r-xl);padding:28px 24px;box-shadow:var(--shadow-float)}
+.band h2{color:#fff}.band .eyebrow{color:#CFE0CF}
+.band ul{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px}
+.band strong{display:block;font-family:var(--serif);font-weight:400;font-size:2.75rem;line-height:1.15;color:#E2EBE2}
+.band li>span{display:block;font-size:.85rem;color:#E2EBE2}
+.note{text-align:center;padding:40px 20px}.note p{font-weight:700;color:var(--evergreen)}
+footer{background:var(--card);padding:32px 0;text-align:center}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}.links a{text-decoration:underline}
+@media (min-width:640px){.actions{flex-direction:row;flex-wrap:wrap}.grid{grid-template-columns:1fr 1fr}.band ul{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:800px){
+table{display:table;background:var(--card);border-radius:var(--r-lg);padding:8px}thead{display:table-header-group}tbody{display:table-row-group}tr{display:table-row;background:none}th,td{display:table-cell;width:auto;padding:14px;vertical-align:top}
+thead th{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;background:var(--almond)}tbody th{width:22%}td{width:39%}td.ours{border-radius:0;border-bottom:4px solid var(--card)}.lab{display:none}}
+@media (min-width:1000px){
+h1{font-size:2.6rem}h2{font-size:2rem}nav{display:flex}
+.hero{grid-template-columns:1.35fr 1fr;padding-top:80px;padding-bottom:80px}
+section.block{padding:64px 0}.team,.times{grid-template-columns:repeat(4,1fr)}.why{grid-template-columns:repeat(3,1fr)}
+.band{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:32px;padding:40px}.band ul{margin:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><span class="dot dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C4 9 11 4 20 4c0 10-6 16-15 15zM5 19l8-8"/></svg></span>Tend</div>
+<nav aria-label="Sections"><a href="#team">The team</a><a href="#timeline">Timeline</a><a href="#why">Why it works</a><a href="#compare">Comparison</a><a href="#numbers">Numbers</a></nav>
+<a class="btn primary small" href="app/">Open the app <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+</div></header>
+<main>
+<div class="wrap hero">
+<div>
+<span class="eyebrow">Behind the scenes, <span data-fact="date">30 November 2026</span></span>
+<h1>How this app was built: one human, a team of AI agents</h1>
+<p>Tend is a small habit tracker. One person, the owner, said what was wanted. A team of AI agents plans, designs, builds and checks it.</p>
+<div class="actions">
+<a class="btn primary" href="app/">Try the app <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+<a class="btn" href="https://github.com/ottoinator/human-agent-process"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg> See the process repo</a>
+</div>
+</div>
+<div class="phone" role="img" aria-label="Illustration of the Tend app: a potted plant above a short list of habits">
+<div class="notch"></div>
+<div class="garden"><img src="assets/plant.svg" alt="" width="280" height="200"></div>
+<span class="eyebrow">Your garden</span><div class="title">Today</div>
+<div class="habit done"><span class="ring"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><b>Drink water</b><small>Done today</small></span></div><div class="habit"><span class="ring"></span><span><b>Read a few pages</b><small>Still open</small></span></div><div class="habit"><span class="ring"></span><span><b>Take a walk</b><small>Still open</small></span></div>
+</div>
+</div>
+<section class="block tint" id="team"><div class="wrap">
+<div class="head"><span class="eyebrow">Who does what</span><h2>The team</h2><p>One human and several AI agents, each with one clear job. An "agent" is an AI that is given a task and the tools to carry it out.</p></div>
+<ul class="grid team"><li class="card"><div class="top"><span class="dot warm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg></span><span class="tag">Human</span></div><h3>Owner</h3><p>Says what is wanted and answers the opening questions once.</p></li><li class="card"><div class="top"><span class="dot dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.500 8.500-2 5-5 2 2-5z"/></svg></span><span class="tag">Plans</span></div><h3>Lead</h3><p>Asks the questions, makes the plan, writes the specification and hands out the jobs.</p></li><li class="card"><div class="top"><span class="dot mid"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span class="tag">Looks first</span></div><h3>Researcher</h3><p>Looks up the problem, similar apps and open-source examples before anything is built.</p></li><li class="card"><div class="top"><span class="dot pale"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c2 0 1-2 2-3s7 1 7-4c0-6-4-11-9-11z"/><path d="M8 10h.01M12 8h.01M16 10h.01"/></svg></span><span class="tag">Looks</span></div><h3>Designer</h3><p>Draws the screens and colors that the builders follow.</p></li><li class="card"><div class="top"><span class="dot dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></span><span class="tag">Makes</span></div><h3>Builder</h3><p>Writes the code. Each builder agent has its own set of files.</p></li><li class="card"><div class="top"><span class="dot warm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="tag">Challenges</span></div><h3>Critic</h3><p>Reviews the work in a fresh context, without the history of the people who made it.</p></li><li class="card"><div class="top"><span class="dot sage"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/><path d="m8.500 12 2.500 2.500 4.500-5"/></svg></span><span class="tag">Proves</span></div><h3>QA</h3><p>Runs the tests and reports what passed and what failed.</p></li><li class="card loop"><div class="top"><span class="dot dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></svg></span><span class="tag">The rule</span></div><h3>Done means tested</h3><p>Work is only called done when the tests pass.</p></li></ul>
+</div></section>
+<section class="block" id="timeline"><div class="wrap">
+<div class="head"><span class="eyebrow"><span data-fact="date">30 November 2026</span>, Berlin time</span><h2>What happened this evening</h2></div>
+<ol class="grid times"><li class="step"><span class="time"><span data-fact="time_request">21:25</span></span><h3>Request and questions</h3><p>The owner asked for the app. The lead asked <span data-fact="owner_questions">4</span> questions in one round.</p></li><li class="step"><span class="time"><span data-fact="time_research">21:26</span></span><h3>Research and design</h3><p>Research started (<span data-fact="research_runs">1</span> run) and so did the design. Screens were drawn until about <span data-fact="time_screens_until">21:33</span>.</p></li><li class="step"><span class="time"><span data-fact="time_plan_review">21:34</span></span><h3>Plan review</h3><p>An independent critic reviewed the plan: <span data-fact="plan_findings_accepted">12</span> findings, all accepted.</p></li><li class="step"><span class="time"><span data-fact="time_spec">21:37</span></span><h3>Written specification</h3><p>The lead wrote down what to build and how to check it.</p></li><li class="step"><span class="time"><span data-fact="time_builders">21:39</span></span><h3>Builders start</h3><p><span data-fact="builder_runs">2</span> builder agents started in parallel: one for the app, one for this page.</p></li><li class="step"><span class="time"><span data-fact="time_tests">21:46</span></span><h3>Tests</h3><p>The tests run in a container, a separate test box.</p></li><li class="step"><span class="time"><span data-fact="time_second_review">21:50</span></span><h3>Second review</h3><p>The critic reviewed the finished build, and its findings led to fixes.</p></li><li class="step"><span class="time"><span data-fact="time_publish">21:52</span></span><h3>Publishing</h3><p>The app and this page go online.</p></li></ol>
+</div></section>
+<section class="block tint" id="why"><div class="wrap">
+<div class="head center"><span class="eyebrow">The ideas behind it</span><h2>Why it works</h2><p>A few simple habits keep the team on track.</p></div>
+<ul class="grid why"><li class="card"><span class="sq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><h3>Ask once, then work</h3><p>The owner got the questions at the start, in a single round, and answered once.</p></li><li class="card"><span class="sq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg></span><h3>Written handover</h3><p>The specification is written down, so each agent starts from the same description.</p></li><li class="card"><span class="sq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c2 0 1-2 2-3s7 1 7-4c0-6-4-11-9-11z"/><path d="M8 10h.01M12 8h.01M16 10h.01"/></svg></span><h3>Design before code</h3><p>Screen designs were drawn before the builder agents started.</p></li><li class="card"><span class="sq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/></svg></span><h3>Separate jobs</h3><p>Builder agents work side by side, each on its own files.</p></li><li class="card"><span class="sq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>A critic with fresh eyes</h3><p>The critic works in a fresh context, so it does not grade its own work.</p></li><li class="card"><span class="sq"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><h3>Tests before "done"</h3><p>Saying it works is not enough. "Done" needs passing tests.</p></li></ul>
+</div></section>
+<section class="block" id="compare"><div class="wrap">
+<div class="head"><span class="eyebrow">Side by side</span><h2>How it differs from chatting with an AI</h2><p>Both are ways to make software with AI. This describes the differences. It is not a measured contest, and chat tools and habits vary.</p></div>
+<table role="table">
+<thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Question</th><th role="columnheader" scope="col">Ordinary AI chat coding</th><th role="columnheader" scope="col">This team of agents</th></tr></thead>
+<tbody role="rowgroup"><tr role="row"><th role="rowheader" scope="row">Who writes the code</th><td role="cell"><span class="lab">Ordinary AI chat coding</span>The AI assistant suggests or edits code while you chat with it.</td><td role="cell" class="ours"><span class="lab">This team of agents</span>Builder agents write the code.</td></tr><tr role="row"><th role="rowheader" scope="row">When you are asked</th><td role="cell"><span class="lab">Ordinary AI chat coding</span>As the conversation goes, whenever you or the assistant need input.</td><td role="cell" class="ours"><span class="lab">This team of agents</span>The owner answered the questions once, at the start.</td></tr><tr role="row"><th role="rowheader" scope="row">Who checks the work</th><td role="cell"><span class="lab">Ordinary AI chat coding</span>Usually you, by trying it out. You can also ask the assistant to review or test it.</td><td role="cell" class="ours"><span class="lab">This team of agents</span>A separate critic in a fresh context, plus tests.</td></tr><tr role="row"><th role="rowheader" scope="row">What "done" means</th><td role="cell"><span class="lab">Ordinary AI chat coding</span>You decide when it looks and feels finished.</td><td role="cell" class="ours"><span class="lab">This team of agents</span>Passing tests are required.</td></tr><tr role="row"><th role="rowheader" scope="row">Where the plan lives</th><td role="cell"><span class="lab">Ordinary AI chat coding</span>Mostly in the chat history.</td><td role="cell" class="ours"><span class="lab">This team of agents</span>In a written specification.</td></tr><tr role="row"><th role="rowheader" scope="row">Where it fits</th><td role="cell"><span class="lab">Ordinary AI chat coding</span>Quick ideas and small changes where you want to steer each step.</td><td role="cell" class="ours"><span class="lab">This team of agents</span>Jobs you want to hand over as a whole. It takes more setup.</td></tr></tbody>
+</table>
+</div></section>
+<section class="wrap" id="numbers"><div class="band">
+<div><span class="eyebrow">This project</span><h2>In numbers</h2></div>
+<ul><li><strong><span data-fact="owner_questions">4</span></strong><span>questions to the owner</span></li><li><strong><span data-fact="research_runs">1</span></strong><span>research run</span></li><li><strong><span data-fact="plan_findings_accepted">12</span></strong><span>plan findings accepted</span></li><li><strong><span data-fact="builder_runs">2</span></strong><span>builder agents</span></li><li><strong><span data-fact="critic_reviews">2</span></strong><span>critic reviews</span></li><li><strong><span data-fact="checks">127</span></strong><span>automated checks</span></li></ul>
+</div></section>
+<div class="note"><p>Built by AI agents under one owner's direction. Not yet tested with real users.</p></div>
+</main>
+<footer><div class="wrap">
+<div class="brand" style="justify-content:center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C4 9 11 4 20 4c0 10-6 16-15 15zM5 19l8-8"/></svg> Tend</div>
+<div class="links"><a href="app/">Back to the app</a><a href="https://github.com/ottoinator/human-agent-process">Process repo on GitHub</a></div>
+</div></footer>
+</body>
+</html>

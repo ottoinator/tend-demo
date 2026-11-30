@@ -1,0 +1,15 @@
+/* Tend design tokens, translated from the Stitch "Botanical Sanctuary" design system. */
+@font-face{font-family:"Merriweather";src:url("fonts/merriweather.woff2") format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/plusjakartasans.woff2") format("woff2");font-weight:200 800;font-display:swap}
+:root{
+  --paper:#FBF9F4; --card:#F5F2EB; --card-hi:#FFFFFF; --sage-wash:#E2EBE2; --almond:#E5E0D5;
+  --evergreen:#1E3A2F; --evergreen-hover:#162C23; --sage:#8DA68E; --sage-deep:#4D644F;
+  --terracotta:#C86D51; --terracotta-text:#A4502F; --terracotta-wash:rgba(217,126,99,.14);
+  --ink:#1C1C17; --ink-soft:#424844; --muted:#6B6963;
+  --line:rgba(30,58,47,.08); --line-strong:rgba(30,58,47,.16);
+  --shadow:0 2px 8px -2px rgba(30,58,47,.06),0 1px 3px -1px rgba(30,58,47,.04);
+  --shadow-float:0 12px 32px -4px rgba(30,58,47,.10),0 4px 12px -2px rgba(30,58,47,.05);
+  --r-sm:.5rem; --r-md:.75rem; --r-lg:1rem; --r-xl:1.5rem; --r-full:9999px;
+  --serif:"Merriweather",Georgia,"Times New Roman",serif;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}

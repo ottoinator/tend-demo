@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 200" fill="none">
+  <!-- Soft background ambient halo -->
+  <ellipse cx="140" cy="155" rx="90" ry="18" fill="#E4DDD0" opacity="0.6"/>
+  <!-- Potted terracotta planter -->
+  <path d="M102 120 L178 120 L168 168 Q166 174 158 174 L122 174 Q114 174 112 168 Z" fill="#C86D51"/>
+  <!-- Planter rim -->
+  <rect x="96" y="112" width="88" height="12" rx="5" fill="#D97E63"/>
+  <!-- Rim highlight -->
+  <rect x="100" y="114" width="80" height="3" rx="1.5" fill="#E89B83" opacity="0.7"/>
+  <!-- Plant soil -->
+  <ellipse cx="140" cy="115" rx="36" ry="6" fill="#162C23" opacity="0.5"/>
+  
+  <!-- Main stem -->
+  <path d="M140 115 Q139 70 142 35" stroke="#1E3A2F" stroke-width="4.5" stroke-linecap="round"/>
+  
+  <!-- Lush leafy foliage -->
+  <!-- Left lower leaf -->
+  <path d="M140 98 C115 95 95 105 85 90 C92 72 120 78 140 92 Z" fill="#8DA68E" stroke="#1E3A2F" stroke-width="2"/>
+  <path d="M138 93 Q115 88 95 91" stroke="#1E3A2F" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+  
+  <!-- Right lower leaf -->
+  <path d="M140 86 C165 82 188 92 196 76 C188 58 160 66 140 80 Z" fill="#2E5444" stroke="#1E3A2F" stroke-width="2"/>
+  <path d="M142 81 Q165 74 185 78" stroke="#FBF9F4" stroke-width="1.5" stroke-linecap="round" opacity="0.4"/>
+  
+  <!-- Left middle leaf -->
+  <path d="M141 72 C118 64 105 48 112 36 C128 35 138 52 141 66 Z" fill="#3D6855" stroke="#1E3A2F" stroke-width="2"/>
+  
+  <!-- Right middle leaf -->
+  <path d="M141 62 C162 50 174 34 165 24 C148 24 140 42 141 56 Z" fill="#8DA68E" stroke="#1E3A2F" stroke-width="2"/>
+  
+  <!-- Top young unfurling shoot -->
+  <path d="M142 42 C135 24 144 14 148 12 C152 18 148 30 142 42 Z" fill="#A9BFA8" stroke="#1E3A2F" stroke-width="1.8"/>
+  <path d="M142 38 C148 26 156 22 158 20 C157 28 150 36 142 40 Z" fill="#D4E2D3" stroke="#1E3A2F" stroke-width="1.5"/>
+
+  <!-- Delicate dew drops / botanical spark -->
+  <circle cx="188" cy="52" r="3.5" fill="#E89B83" opacity="0.85"/>
+  <circle cx="92" cy="70" r="2.5" fill="#8DA68E"/>
+  <circle cx="170" cy="104" r="2" fill="#C86D51"/>
+  <path d="M136 22 Q140 18 144 22 Q140 26 136 22 Z" fill="#FBF9F4" opacity="0.8"/>
+</svg>
